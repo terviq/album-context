@@ -97,5 +97,32 @@
       "path": "features/F-09.md",
       "approval": null
     }
+  },
+  "contracts": {
+    "CD-01": {
+      "title": "공통 도메인 및 데이터 계약",
+      "status": "review",
+      "approval": null,
+      "roles": [
+        "A",
+        "B",
+        "C"
+      ],
+      "features": [
+        "F-01",
+        "F-02",
+        "F-03",
+        "F-04",
+        "F-05",
+        "F-06",
+        "F-07",
+        "F-08",
+        "F-09"
+      ],
+      "path": "contracts/common.md",
+      "schema": "contracts/models/common-v1.schema.json",
+      "sample": "samples/common-v1.json",
+      "manifest": "samples/manifest.json"
+    }
   }
 }

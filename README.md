@@ -4,6 +4,8 @@
 
 **현재 사용할 수 있는 자료**는 [S0 실험 절차](experiments/S0.md)와 [가상 데이터](samples/spread.json)입니다. 기능별 문서는 검토용 초안입니다. [색인](context.json)의 `approved`와 승인 근거를 확인한 항목만 구현 기준으로 사용하세요.
 
+[CD-01 공통 도메인 및 데이터 계약](contracts/common.md)은 A·B·C의 검토 대상입니다. [합성 데이터](samples/common-v1.json)로 역할 간 연결을 점검할 수 있습니다.
+
 ## 내 작업 찾기
 
 [스프린트 계획](https://github.com/terviq/album-platform/blob/main/planning/sprints.json)에서 이번 목표를 확인하고 [담당자 설정](https://github.com/terviq/album-platform/blob/main/planning/owners.json)과 개발 이슈의 담당자를 대조합니다. 여기서 A·B·C는 명세를 관리하는 역할입니다. 실제 개발 배정은 [개발 워크플로우](https://github.com/terviq/album-platform/blob/main/docs/ai-workflow.md)를 따릅니다.

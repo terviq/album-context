@@ -1,0 +1,117 @@
+{
+  "scope": {
+    "partnerId": "demo-partner",
+    "schoolId": "demo-tenant",
+    "classId": "demo-class",
+    "studentId": "demo-student"
+  },
+  "consent": {
+    "scope": {
+      "partnerId": "demo-partner",
+      "schoolId": "demo-tenant",
+      "classId": "demo-class",
+      "studentId": "demo-student"
+    },
+    "consentId": "demo-consent",
+    "state": "GRANTED"
+  },
+  "photoLink": {
+    "scope": {
+      "partnerId": "demo-partner",
+      "schoolId": "demo-tenant",
+      "classId": "demo-class",
+      "studentId": "demo-student"
+    },
+    "photoId": "demo-photo",
+    "kind": "PERSONAL"
+  },
+  "photo": {
+    "partnerId": "demo-partner",
+    "schoolId": "demo-tenant",
+    "photoId": "demo-photo",
+    "state": "READY",
+    "widthPx": 2400,
+    "heightPx": 1600,
+    "thumbnailId": "demo-thumbnail"
+  },
+  "spread": {
+    "scope": {
+      "partnerId": "demo-partner",
+      "schoolId": "demo-tenant",
+      "classId": "demo-class",
+      "studentId": "demo-student"
+    },
+    "bookId": "demo-book",
+    "spreadId": "demo-spread",
+    "version": 2,
+    "document": {
+      "schemaVersion": 1,
+      "templateId": "demo-template",
+      "templateVersion": 1,
+      "placements": [
+        {
+          "photoId": "demo-photo",
+          "cropPx": {
+            "x": 300,
+            "y": 200,
+            "width": 1800,
+            "height": 1200
+          },
+          "frameMm": {
+            "x": 10,
+            "y": 10,
+            "width": 152.4,
+            "height": 101.6
+          }
+        }
+      ],
+      "caption": "우리 반의 즐거운 하루",
+      "fontAssetId": "demo-font-v1"
+    }
+  },
+  "review": {
+    "spreadId": "demo-spread",
+    "version": 2,
+    "approvalId": "demo-approval",
+    "state": "APPROVED"
+  },
+  "output": {
+    "orderId": "demo-order",
+    "outputVersion": 1,
+    "manifestSha256": "1847ab4667fc24619b397a8c9715050d6eff4813853c810bfaa5120ef410419e",
+    "sources": [
+      {
+        "bookId": "demo-book",
+        "spreadId": "demo-spread",
+        "version": 2,
+        "approvalId": "demo-approval"
+      }
+    ]
+  },
+  "permit": {
+    "permitId": "demo-permit",
+    "orderId": "demo-order",
+    "outputVersion": 1,
+    "manifestSha256": "1847ab4667fc24619b397a8c9715050d6eff4813853c810bfaa5120ef410419e"
+  },
+  "transfer": {
+    "permitId": "demo-permit",
+    "transferId": "demo-transfer",
+    "attempt": 1
+  },
+  "receipt": {
+    "receiptId": "demo-receipt",
+    "transferId": "demo-transfer",
+    "attempt": 1,
+    "orderId": "demo-order",
+    "outputVersion": 1,
+    "manifestSha256": "1847ab4667fc24619b397a8c9715050d6eff4813853c810bfaa5120ef410419e",
+    "files": [
+      {
+        "fileId": "demo-file",
+        "bytes": 15,
+        "sha256": "2f725b2106f994576a49288e3ee5f01c52855bca6bf3905f6685f6851c8ad839"
+      }
+    ]
+  }
+}
