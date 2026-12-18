@@ -1,0 +1,12 @@
+{
+  "orderId": "demo-order",
+  "outputVersion": 1,
+  "files": [
+    {
+      "bookId": "demo-book",
+      "fileId": "demo-file",
+      "bytes": 15,
+      "sha256": "2f725b2106f994576a49288e3ee5f01c52855bca6bf3905f6685f6851c8ad839"
+    }
+  ]
+}

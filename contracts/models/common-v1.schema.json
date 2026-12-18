@@ -1,0 +1,528 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CD-01 · 한 원생의 정상 흐름 검증용 묶음",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope",
+    "consent",
+    "photoLink",
+    "photo",
+    "spread",
+    "review",
+    "output",
+    "permit",
+    "transfer",
+    "receipt"
+  ],
+  "properties": {
+    "scope": {
+      "$ref": "#/$defs/Scope"
+    },
+    "consent": {
+      "$ref": "#/$defs/Consent"
+    },
+    "photoLink": {
+      "$ref": "#/$defs/PhotoLink"
+    },
+    "photo": {
+      "$ref": "#/$defs/Photo"
+    },
+    "spread": {
+      "$ref": "#/$defs/Spread"
+    },
+    "review": {
+      "$ref": "#/$defs/Review"
+    },
+    "output": {
+      "$ref": "#/$defs/Output"
+    },
+    "permit": {
+      "$ref": "#/$defs/Permit"
+    },
+    "transfer": {
+      "$ref": "#/$defs/Transfer"
+    },
+    "receipt": {
+      "$ref": "#/$defs/Receipt"
+    }
+  },
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "PositiveInt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "maxLength": 64
+    },
+    "Scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partnerId",
+        "schoolId",
+        "classId",
+        "studentId"
+      ],
+      "properties": {
+        "partnerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/Id"
+        },
+        "classId": {
+          "$ref": "#/$defs/Id"
+        },
+        "studentId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "consentId",
+        "state"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "consentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "const": "GRANTED"
+        }
+      }
+    },
+    "PhotoLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "photoId",
+        "kind"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "photoId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "PERSONAL",
+            "GROUP"
+          ]
+        }
+      }
+    },
+    "Photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partnerId",
+        "schoolId",
+        "photoId",
+        "state",
+        "widthPx",
+        "heightPx",
+        "thumbnailId"
+      ],
+      "properties": {
+        "partnerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/Id"
+        },
+        "photoId": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "const": "READY"
+        },
+        "widthPx": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "heightPx": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "thumbnailId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "photoId",
+        "cropPx",
+        "frameMm"
+      ],
+      "properties": {
+        "photoId": {
+          "$ref": "#/$defs/Id"
+        },
+        "cropPx": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "width": {
+              "$ref": "#/$defs/PositiveInt"
+            },
+            "height": {
+              "$ref": "#/$defs/PositiveInt"
+            }
+          }
+        },
+        "frameMm": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "Document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "templateId",
+        "templateVersion",
+        "placements",
+        "caption",
+        "fontAssetId"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "templateId": {
+          "$ref": "#/$defs/Id"
+        },
+        "templateVersion": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "placements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Placement"
+          }
+        },
+        "caption": {
+          "type": "string"
+        },
+        "fontAssetId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Spread": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "bookId",
+        "spreadId",
+        "version",
+        "document"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "bookId": {
+          "$ref": "#/$defs/Id"
+        },
+        "spreadId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "document": {
+          "$ref": "#/$defs/Document"
+        }
+      }
+    },
+    "Review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spreadId",
+        "version",
+        "approvalId",
+        "state"
+      ],
+      "properties": {
+        "spreadId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "approvalId": {
+          "$ref": "#/$defs/Id"
+        },
+        "state": {
+          "const": "APPROVED"
+        }
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bookId",
+        "spreadId",
+        "version",
+        "approvalId"
+      ],
+      "properties": {
+        "bookId": {
+          "$ref": "#/$defs/Id"
+        },
+        "spreadId": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "approvalId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orderId",
+        "outputVersion",
+        "manifestSha256",
+        "sources"
+      ],
+      "properties": {
+        "orderId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outputVersion": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Source"
+          }
+        }
+      }
+    },
+    "Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orderId",
+        "outputVersion",
+        "files"
+      ],
+      "properties": {
+        "orderId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outputVersion": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/BookFile"
+          }
+        }
+      }
+    },
+    "BookFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bookId",
+        "fileId",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "bookId": {
+          "$ref": "#/$defs/Id"
+        },
+        "fileId": {
+          "$ref": "#/$defs/Id"
+        },
+        "bytes": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    },
+    "Permit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permitId",
+        "orderId",
+        "outputVersion",
+        "manifestSha256"
+      ],
+      "properties": {
+        "permitId": {
+          "$ref": "#/$defs/Id"
+        },
+        "orderId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outputVersion": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    },
+    "Transfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permitId",
+        "transferId",
+        "attempt"
+      ],
+      "properties": {
+        "permitId": {
+          "$ref": "#/$defs/Id"
+        },
+        "transferId": {
+          "$ref": "#/$defs/Id"
+        },
+        "attempt": {
+          "$ref": "#/$defs/PositiveInt"
+        }
+      }
+    },
+    "ReceivedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileId",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "fileId": {
+          "$ref": "#/$defs/Id"
+        },
+        "bytes": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receiptId",
+        "transferId",
+        "attempt",
+        "orderId",
+        "outputVersion",
+        "manifestSha256",
+        "files"
+      ],
+      "properties": {
+        "receiptId": {
+          "$ref": "#/$defs/Id"
+        },
+        "transferId": {
+          "$ref": "#/$defs/Id"
+        },
+        "attempt": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "orderId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outputVersion": {
+          "$ref": "#/$defs/PositiveInt"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ReceivedFile"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { checkCommonContract, checkCommonSample, checkReceivedFiles } from './common.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -43,4 +44,68 @@ test('요청한 스프린트와 역할의 작업만 선택', () => {
   assert.equal(selectPlan(plan, 'S0', 'B', features).task, 'two');
   assert.throws(() => selectPlan(plan, 'S1', 'B', features));
   assert.throws(() => selectPlan(plan, 'S0', 'D', features));
+});
+
+const common = json('samples/common-v1.json');
+const manifest = readFileSync(new URL('../samples/manifest.json', import.meta.url));
+
+test('CD-01 · 색인과 정상 흐름, 승인 근거 검사', () => {
+  const index = json('context.json');
+  checkCommonContract(index);
+  index.contracts['CD-01'].status = 'approved';
+  index.contracts['CD-01'].approval = null;
+  assert.throws(() => checkCommonContract(index), assert.AssertionError);
+});
+
+test('CD-01 · 문서의 PUT 예시와 저장 결과가 일치한다', () => {
+  const api = readFileSync(new URL('../contracts/api/common.md', import.meta.url), 'utf8');
+  const [save, conflict] = [...api.matchAll(/```json\n([\s\S]*?)\n```/g)].map(m => JSON.parse(m[1]));
+  assert.deepEqual(save.document, common.spread.document);
+  assert.equal(save.expectedVersion + 1, common.spread.version);
+  assert.equal(conflict.currentVersion, common.spread.version);
+  assert.equal(conflict.retryable, false);
+});
+
+for (const [title, change, reason] of [
+  ['타 업체', s => s.photo.partnerId = 'demo-other', /다른 업체/],
+  ['동일 업체의 타 원', s => s.photo.schoolId = 'demo-other', /다른 원/],
+  ['타 반', s => s.photoLink.scope.classId = 'demo-other', /사진 연결 범위/],
+  ['타 원생', s => s.spread.scope.studentId = 'demo-other', /편집 범위/],
+  ['다른 원생의 동의', s => s.consent.scope.studentId = 'demo-other', /동의 범위/],
+  ['동의 철회', s => s.consent.state = 'REVOKED', /동의 미확인/],
+  ['처리 중', s => s.photo.state = 'PROCESSING', /사진 미완료/],
+  ['썸네일 혼용', s => s.spread.document.placements[0].photoId = s.photo.thumbnailId, /편집용 사진/],
+  ['크롭 초과', s => s.spread.document.placements[0].cropPx.x = 601, /크롭 범위/],
+  ['너비 0', s => s.spread.document.placements[0].frameMm.width = 0, /인쇄 크기/],
+  ['미지원 문서', s => s.spread.document.schemaVersion++, /지원하지 않는 문서/],
+  ['감리만 완료', s => s.review.state = 'REVIEWED', /미승인/],
+  ['저장 뒤 이전 버전 승인', s => s.spread.version++, /검수 버전/],
+  ['같은 버전 재승인', s => s.review.approvalId = 'demo-new', /출력 승인 참조/],
+  ['대상 누락', s => s.output.sources = [], /출력 승인 참조/],
+  ['재생성 전 허가', s => s.permit.outputVersion++, /출력 버전/],
+  ['허가 대상 교체', s => s.permit.manifestSha256 = '0'.repeat(64), /허가 해시/],
+  ['다른 허가로 전송', s => s.transfer.permitId = 'demo-other', /전송 허가/],
+  ['타 주문 수신', s => s.receipt.orderId = 'demo-other', /주문 불일치/],
+  ['이전 시도 회신', s => s.transfer.attempt++, /지연 회신/],
+  ['수신 누락', s => s.receipt.files = [], /수신 누락/],
+  ['수신 중복', s => s.receipt.files.push(s.receipt.files[0]), /중복 수신/],
+  ['파일 변조', s => s.receipt.files[0].sha256 = '0'.repeat(64), /수신 파일 불일치/],
+]) {
+  test('CD-01 거부 · ' + title, () => {
+    const next = structuredClone(common);
+    change(next);
+    assert.throws(() => checkCommonSample(next, manifest, sample), reason);
+  });
+}
+
+test('CD-01 · 공백만 바뀌어도 원본 파일 목록과 구분', () => {
+  assert.throws(() => checkCommonSample(common, manifest + ' ', sample), /파일 목록 해시/);
+});
+
+test('CD-01 · 두 권의 수신 순서와 부분 누락', () => {
+  const [a] = common.receipt.files;
+  const b = {...a, fileId:'demo-second'};
+  checkReceivedFiles([a,b], [b,a]);
+  assert.throws(() => checkReceivedFiles([a,b], [b]), /수신 누락/);
+  assert.throws(() => checkReceivedFiles([a,a], [a,b]), /목록 중복/);
 });

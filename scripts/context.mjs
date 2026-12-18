@@ -1,3 +1,4 @@
+import { checkCommonContract } from './common.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -75,12 +76,14 @@ export function selectPlan(plan, sprint, role, features) {
 }
 
 function run([command, id, role, ...extra]) {
-  const { features } = json('context.json');
+  const index = json('context.json');
+  const { features, contracts } = index;
   validateIndex(features);
   if (command === 'check' && !id) {
     links(root);
+    checkCommonContract(index);
     validateSample(json('samples/spread.json'));
-    console.log('OK · 기능 ' + Object.keys(features).length + '개, 문서 링크, S0 샘플');
+    console.log('OK · 기능 ' + Object.keys(features).length + '개, 문서 링크, S0 샘플, CD-01 연결');
   } else if (command === 'plan' && id && role && !extra.length) {
     const plan = json('../album-platform/planning/sprints.json');
     const result = selectPlan(plan, id, role, features);
@@ -88,6 +91,9 @@ function run([command, id, role, ...extra]) {
     console.log('데모 목표', result.demo);
     console.log('이번 범위', result.task);
     if (id === 'S0') console.log('실험 자료 experiments/S0.md · samples/spread.json');
+    for (const [key, item] of Object.entries(contracts)) {
+      if (item.roles.includes(role)) console.log('공유 계약', key, item.status, item.path);
+    }
     console.log('역할별 참고 문서 (전체 기간)');
     for (const [key, f] of result.references) {
       console.log(f.owner === role ? '주 담당' : '협업', key, f.title, f.status, f.path);
