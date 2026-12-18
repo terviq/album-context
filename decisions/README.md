@@ -1,6 +1,6 @@
 # 기술 결정 기록
 
-S0에서 비교할 대상은 캔버스와 PDF 렌더 경로, 공통 문서 모델이다. [실험 절차](../experiments/S0.md)를 먼저 확인한다. 현재 이 폴더에 승인된 기술 선택은 없다.
+S0에서 비교할 대상은 캔버스와 PDF 렌더 경로, 공통 문서 모델이다. [실험 절차](../experiments/S0.md)를 먼저 확인한다. 웹·서버 경계는 [ADR 0001](0001-application-boundaries.md)에서 승인했다. [S0 1차 결과](../experiments/S0-results.md)는 후보 비교용이며 SDK와 ORM은 미정이다.
 
 ## ADR 작성 양식
 
