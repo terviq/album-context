@@ -1,0 +1,26 @@
+# Local settings and generated files
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+coverage/
+*.log
+
+# Private working files must stay off GitHub
+.env
+.env.*
+*.pem
+*.key
+*.p12
+private/
+.local/
+*.csv
+*.xls
+*.xlsx
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.zip
