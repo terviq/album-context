@@ -1,0 +1,27 @@
+{
+  "roster": {
+    "tenantId": "demo-tenant",
+    "classId": "demo-class",
+    "studentId": "demo-student"
+  },
+  "photo": {
+    "tenantId": "demo-tenant",
+    "studentId": "demo-student",
+    "photoId": "demo-photo",
+    "widthPx": 2400,
+    "heightPx": 1600,
+    "thumbnailId": "demo-thumbnail"
+  },
+  "spread": {
+    "studentId": "demo-student",
+    "version": 1,
+    "photoId": "demo-photo",
+    "cropPx": {
+      "x": 300,
+      "y": 200,
+      "width": 1800,
+      "height": 1200
+    },
+    "caption": "우리 반의 즐거운 하루"
+  }
+}

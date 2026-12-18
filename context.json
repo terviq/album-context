@@ -1,0 +1,101 @@
+{
+  "features": {
+    "F-01": {
+      "title": "계정과 거래처",
+      "owner": "A",
+      "collaborators": [
+        "B",
+        "C"
+      ],
+      "status": "draft",
+      "path": "features/F-01.md",
+      "approval": null
+    },
+    "F-02": {
+      "title": "반과 원생 명부",
+      "owner": "A",
+      "collaborators": [
+        "B",
+        "C"
+      ],
+      "status": "draft",
+      "path": "features/F-02.md",
+      "approval": null
+    },
+    "F-03": {
+      "title": "동의와 사진 분류",
+      "owner": "B",
+      "collaborators": [
+        "A",
+        "C"
+      ],
+      "status": "draft",
+      "path": "features/F-03.md",
+      "approval": null
+    },
+    "F-04": {
+      "title": "펼침면 편집",
+      "owner": "C",
+      "collaborators": [
+        "A",
+        "B"
+      ],
+      "status": "draft",
+      "path": "features/F-04.md",
+      "approval": null
+    },
+    "F-05": {
+      "title": "품질 경고와 인쇄 미리보기",
+      "owner": "C",
+      "collaborators": [
+        "A",
+        "B"
+      ],
+      "status": "draft",
+      "path": "features/F-05.md",
+      "approval": null
+    },
+    "F-06": {
+      "title": "검수와 승인 잠금",
+      "owner": "A",
+      "collaborators": [
+        "C"
+      ],
+      "status": "draft",
+      "path": "features/F-06.md",
+      "approval": null
+    },
+    "F-07": {
+      "title": "보호자 뷰어",
+      "owner": "B",
+      "collaborators": [
+        "A"
+      ],
+      "status": "draft",
+      "path": "features/F-07.md",
+      "approval": null
+    },
+    "F-08": {
+      "title": "인쇄 PDF 생성",
+      "owner": "C",
+      "collaborators": [
+        "A",
+        "B"
+      ],
+      "status": "draft",
+      "path": "features/F-08.md",
+      "approval": null
+    },
+    "F-09": {
+      "title": "최종 확인과 전송",
+      "owner": "B",
+      "collaborators": [
+        "A",
+        "C"
+      ],
+      "status": "draft",
+      "path": "features/F-09.md",
+      "approval": null
+    }
+  }
+}
