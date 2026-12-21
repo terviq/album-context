@@ -5,20 +5,33 @@ import { readFileSync } from 'node:fs';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 
+// 지사가 없는 이전 Scope를 A가 기록한 원의 현재 배정으로만 바꾼다. 기본값으로 채우지 않는다.
+export function fromLegacyScope(legacy, school) {
+  assert(school && school.partnerId === legacy.partnerId && school.schoolId === legacy.schoolId
+    && typeof school.branchId === 'string' && school.branchId, '원 소속 확인 필요');
+  if ('branchId' in legacy) assert.equal(legacy.branchId, school.branchId, '다른 지사');
+  const { partnerId, schoolId, ...rest } = legacy;
+  return { partnerId, branchId: school.branchId, schoolId, ...rest };
+}
+
 // CD-01의 단일 원생 표본에 대한 문서 간 검사다. 실제 권한 판정은 서버가 담당한다.
 export function checkCommonSample(sample, manifestBytes, legacy) {
-  const { scope, consent, photoLink, photo, spread, review, output, permit, transfer, receipt } = sample;
+  const { branch, school, scope, consent, photoLink, photo, spread, review, output, permit, transfer, receipt } = sample;
   const { roster } = legacy;
+  assert.deepEqual([school.partnerId, school.branchId], [branch.partnerId, branch.branchId],
+    '원 배정의 지사 불일치');
   assert.deepEqual(scope, {
-    partnerId: 'demo-partner', schoolId: roster.tenantId,
+    partnerId: school.partnerId, branchId: school.branchId, schoolId: roster.tenantId,
     classId: roster.classId, studentId: roster.studentId,
   }, 'S0 명부 범위');
+  assert.equal(school.schoolId, roster.tenantId, 'S0 명부 범위');
   assert.deepEqual(consent.scope, scope, '동의 범위');
   assert.equal(consent.state, 'GRANTED', '동의 미확인');
   assert.deepEqual(photoLink.scope, scope, '사진 연결 범위');
   assert.deepEqual(spread.scope, scope, '편집 범위');
-  assert.equal(photo.partnerId, scope.partnerId, '다른 업체');
+  assert.equal(photo.partnerId, scope.partnerId, '다른 대표사');
   assert.equal(photo.schoolId, scope.schoolId, '다른 원');
+  assert.equal(photo.branchId, scope.branchId, '다른 지사');
   assert.equal(photo.state, 'READY', '사진 미완료');
   assert.equal(photoLink.photoId, photo.photoId, '사진 연결');
   for (const key of ['photoId', 'widthPx', 'heightPx', 'thumbnailId']) {
@@ -79,6 +92,16 @@ export function checkReceivedFiles(expected, actual) {
   assert.equal(remaining.size, 0, '수신 누락');
 }
 
+// 스키마 전체 검증이 아니다. 검사 코드가 기대하는 소속 필수값과 문서 버전만 대조한다.
+export function checkCommonSchema(schema) {
+  assert.equal(schema.$defs.Document.properties.schemaVersion.const, 1);
+  const affiliation = ['partnerId', 'branchId', 'schoolId'];
+  assert.deepEqual(schema.$defs.Scope.required, [...affiliation, 'classId', 'studentId'], 'Scope 소속 필수값');
+  assert.deepEqual(schema.$defs.School.required, affiliation, 'School 소속 필수값');
+  for (const key of affiliation) assert(schema.$defs.Photo.required.includes(key), 'Photo 소속 필수값');
+  for (const key of ['branch', 'school']) assert(schema.required.includes(key), '소속 배정 누락');
+}
+
 export function checkCommonContract(index) {
   const contract = index.contracts['CD-01'];
   assert.deepEqual(contract.features, Object.keys(index.features).sort(), 'CD-01 적용 기능');
@@ -88,7 +111,6 @@ export function checkCommonContract(index) {
     assert.match(contract.approval ?? '', /^https:\/\/github\.com\/terviq\/album-context\/pull\/[1-9]\d*$/);
   }
   assert(read(contract.path).toString().startsWith('# CD-01 · '));
-  const schema = JSON.parse(read(contract.schema));
-  assert.equal(schema.$defs.Document.properties.schemaVersion.const, 1);
+  checkCommonSchema(JSON.parse(read(contract.schema)));
   checkCommonSample(JSON.parse(read(contract.sample)), read(contract.manifest), JSON.parse(read('samples/spread.json')));
 }

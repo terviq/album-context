@@ -4,6 +4,8 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "branch",
+    "school",
     "scope",
     "consent",
     "photoLink",
@@ -16,6 +18,12 @@
     "receipt"
   ],
   "properties": {
+    "branch": {
+      "$ref": "#/$defs/Branch"
+    },
+    "school": {
+      "$ref": "#/$defs/School"
+    },
     "scope": {
       "$ref": "#/$defs/Scope"
     },
@@ -63,17 +71,57 @@
       "pattern": "^[0-9a-f]{64}$",
       "maxLength": 64
     },
+    "Branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partnerId",
+        "branchId"
+      ],
+      "properties": {
+        "partnerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "branchId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "School": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "partnerId",
+        "branchId",
+        "schoolId"
+      ],
+      "properties": {
+        "partnerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "branchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "schoolId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
     "Scope": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "partnerId",
+        "branchId",
         "schoolId",
         "classId",
         "studentId"
       ],
       "properties": {
         "partnerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "branchId": {
           "$ref": "#/$defs/Id"
         },
         "schoolId": {
@@ -135,6 +183,7 @@
       "additionalProperties": false,
       "required": [
         "partnerId",
+        "branchId",
         "schoolId",
         "photoId",
         "state",
@@ -144,6 +193,9 @@
       ],
       "properties": {
         "partnerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "branchId": {
           "$ref": "#/$defs/Id"
         },
         "schoolId": {

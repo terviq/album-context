@@ -1,4 +1,4 @@
-import { checkCommonContract, checkCommonSample, checkReceivedFiles } from './common.mjs';
+import { checkCommonContract, checkCommonSample, checkCommonSchema, checkReceivedFiles, fromLegacyScope } from './common.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -67,8 +67,20 @@ test('CD-01 · 문서의 PUT 예시와 저장 결과가 일치한다', () => {
 });
 
 for (const [title, change, reason] of [
-  ['타 업체', s => s.photo.partnerId = 'demo-other', /다른 업체/],
-  ['동일 업체의 타 원', s => s.photo.schoolId = 'demo-other', /다른 원/],
+  ['타 대표사', s => s.photo.partnerId = 'demo-other', /다른 대표사/],
+  ['같은 대표사의 타 원', s => s.photo.schoolId = 'demo-other', /다른 원/],
+  ['같은 대표사·원, 사진의 지사만 다름', s => s.photo.branchId = 'demo-branch-2', /다른 지사/],
+  ['같은 대표사·원, 사진 연결의 지사만 다름', s => s.photoLink.scope.branchId = 'demo-branch-2', /사진 연결 범위/],
+  ['같은 대표사·원, 편집의 지사만 다름', s => s.spread.scope.branchId = 'demo-branch-2', /편집 범위/],
+  ['같은 대표사·원, 동의의 지사만 다름', s => s.consent.scope.branchId = 'demo-branch-2', /동의 범위/],
+  ['명부의 지사 누락', s => delete s.scope.branchId, /명부 범위/],
+  ['원 배정과 다른 지사의 명부', s => s.scope.branchId = 'demo-branch-2', /명부 범위/],
+  ['다른 대표사의 지사', s => s.branch.partnerId = 'demo-other', /원 배정의 지사 불일치/],
+  ['같은 대표사의 다른 지사에 배정', s => s.branch.branchId = 'demo-branch-2', /원 배정의 지사 불일치/],
+  ['다른 원의 배정', s => s.school.schoolId = 'demo-other', /명부 범위/],
+  ['명부에 없는 반·원생 조합', s => {
+    for (const t of [s.scope, s.consent.scope, s.photoLink.scope, s.spread.scope]) t.classId = 'demo-other';
+  }, /명부 범위/],
   ['타 반', s => s.photoLink.scope.classId = 'demo-other', /사진 연결 범위/],
   ['타 원생', s => s.spread.scope.studentId = 'demo-other', /편집 범위/],
   ['다른 원생의 동의', s => s.consent.scope.studentId = 'demo-other', /동의 범위/],
@@ -78,7 +90,7 @@ for (const [title, change, reason] of [
   ['크롭 초과', s => s.spread.document.placements[0].cropPx.x = 601, /크롭 범위/],
   ['너비 0', s => s.spread.document.placements[0].frameMm.width = 0, /인쇄 크기/],
   ['미지원 문서', s => s.spread.document.schemaVersion++, /지원하지 않는 문서/],
-  ['감리만 완료', s => s.review.state = 'REVIEWED', /미승인/],
+  ['검수만 통과', s => s.review.state = 'REVIEWED', /미승인/],
   ['저장 뒤 이전 버전 승인', s => s.spread.version++, /검수 버전/],
   ['같은 버전 재승인', s => s.review.approvalId = 'demo-new', /출력 승인 참조/],
   ['대상 누락', s => s.output.sources = [], /출력 승인 참조/],
@@ -95,6 +107,34 @@ for (const [title, change, reason] of [
     const next = structuredClone(common);
     change(next);
     assert.throws(() => checkCommonSample(next, manifest, sample), reason);
+  });
+}
+
+test('CD-01 · 지사 이전의 Scope는 원의 현재 배정으로만 변환', () => {
+  const { branchId, ...old } = common.scope;
+  assert.deepEqual(fromLegacyScope(old, common.school), common.scope);
+  assert.deepEqual(fromLegacyScope(common.scope, common.school), common.scope);
+  assert.throws(() => fromLegacyScope(old, undefined), /원 소속 확인 필요/);
+  const { branchId: _, ...unassigned } = common.school;
+  assert.throws(() => fromLegacyScope(old, unassigned), /원 소속 확인 필요/);
+  const { branchId: __, ...oldPhoto } = common.photo;
+  assert.deepEqual(fromLegacyScope(oldPhoto, common.school), common.photo);
+  assert.throws(() => fromLegacyScope({ ...old, partnerId: 'demo-other' }, common.school), /원 소속 확인 필요/);
+  assert.throws(() => fromLegacyScope({ ...old, schoolId: 'demo-other' }, common.school), /원 소속 확인 필요/);
+  assert.throws(() => fromLegacyScope({ ...old, branchId: 'demo-branch-2' }, common.school), /다른 지사/);
+});
+
+for (const [title, change, reason] of [
+  ['Scope', s => s.$defs.Scope.required = s.$defs.Scope.required.filter(k => k !== 'branchId'), /Scope 소속/],
+  ['School', s => s.$defs.School.required = s.$defs.School.required.filter(k => k !== 'branchId'), /School 소속/],
+  ['Photo', s => s.$defs.Photo.required = s.$defs.Photo.required.filter(k => k !== 'branchId'), /Photo 소속/],
+  ['원 배정', s => s.required = s.required.filter(k => k !== 'school'), /소속 배정 누락/],
+]) {
+  test('CD-01 · 스키마의 ' + title + ' 지사 필수값 누락 검출', () => {
+    const schema = json(json('context.json').contracts['CD-01'].schema);
+    checkCommonSchema(schema);
+    change(schema);
+    assert.throws(() => checkCommonSchema(schema), reason);
   });
 }
 
