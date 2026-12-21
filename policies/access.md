@@ -134,6 +134,4 @@ v5.2에서 작가 역할을 삭제했다(§2). 이전 권한을 한 역할에 �
 
 이 표를 바꾸면서 아직 이전 역할을 쓰는 문서가 남았다. 각 작업에서 고친다.
 
-- [CD-01 상태 전이](../contracts/api/common.md) — 펼침면 감리와 수정 사유의 주체가 작가로 적혀 있다. 해제 주체가 "업체 담당자"로 묶여 있다. DOM-02.
-- [CD-01 공통 계약](../contracts/common.md)·[DB](../contracts/db/common.md)·[스키마](../contracts/models/common-v1.schema.json) — 원 범위에 지사가 없어 같은 대표사 안의 지사 불일치를 검출할 수 없다. DOM-02.
 - [F-06](../features/F-06.md) — 검수 주체가 작가로 적혀 있다. [F-09](../features/F-09.md) — 전송 승인 주체가 명세 담당으로만 적혀 있다. DOM-03.
